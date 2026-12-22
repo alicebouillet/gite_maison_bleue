@@ -38,6 +38,8 @@
 .demande .mot{background:var(--fond);border-radius:12px;padding:14px;margin-top:12px;font-size:15px;color:var(--texte)}
 .pastille{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
   padding:0 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;margin-left:6px}
+.msg-multi{white-space:pre-line}
+.demande .msg{margin-top:12px}
 dialog.fiche{border:0;border-radius:20px;padding:0;max-width:560px;width:92vw;background:var(--fond)}
 dialog.fiche::backdrop{background:rgba(15,39,71,.6)}
 dialog.fiche .dedans{padding:28px}
@@ -64,6 +66,25 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
   <p style="text-align:center;margin-top:20px;font-size:15px"><a href="index.html">← Retour au site</a></p>
 </div>
 
+<!-- ══════════ NOUVEAU MOT DE PASSE (arrivée depuis le lien reçu par e-mail) ══════════ -->
+<div id="ecran-mdp" class="connexion" style="display:none">
+  <div class="card">
+    <h1>Nouveau mot de passe</h1>
+    <p class="sous">Choisissez le mot de passe que vous utiliserez désormais pour vous connecter.</p>
+    <form class="form" id="form-mdp" novalidate>
+      <div class="champ"><label for="m-email">Compte</label>
+        <input id="m-email" type="email" autocomplete="username" readonly></div>
+      <div class="champ"><label for="m-mdp">Nouveau mot de passe</label>
+        <input id="m-mdp" type="password" autocomplete="new-password" minlength="8" aria-describedby="m-aide" required>
+        <span class="aide" id="m-aide">8 caractères au minimum.</span></div>
+      <div class="champ"><label for="m-mdp2">Confirmez le mot de passe</label>
+        <input id="m-mdp2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="msg" id="mdp-msg" role="status"></div>
+      <button class="btn btn-plein" type="submit" id="btn-mdp">Enregistrer le mot de passe</button>
+    </form>
+  </div>
+</div>
+
 <!-- ══════════ TABLEAU DE BORD ══════════ -->
 <div id="ecran-admin" style="display:none">
   <header class="barre-admin">
@@ -87,6 +108,8 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
       <div class="stat"><b id="s-revenus">—</b><span>revenus de l'année</span></div>
       <div class="stat"><b id="s-prochain">—</b><span>prochaine arrivée</span></div>
     </div>
+
+    <div class="msg msg-multi" id="conflits-msg" role="status" style="margin-bottom:20px"></div>
 
     <div class="onglets" role="tablist">
       <button class="onglet" role="tab" aria-selected="true"  data-vue="v-demandes">Demandes <span class="pastille" id="nb-demandes" style="display:none">0</span></button>
@@ -142,6 +165,7 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
             <div class="champ"><label for="n-arrivee">Arrivée</label><input id="n-arrivee" type="date" required></div>
             <div class="champ"><label for="n-depart">Départ</label><input id="n-depart" type="date" required></div>
           </div>
+          <div class="msg msg-multi" id="n-conflit" role="status"></div>
           <div class="ligne">
             <div class="champ"><label for="n-nom">Voyageur</label><input id="n-nom" placeholder="Nom, ou « blocage perso »"></div>
             <div class="champ"><label for="n-voyageurs">Voyageurs</label><input id="n-voyageurs" type="number" min="1" max="4" value="4"></div>
@@ -204,6 +228,11 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
 <script>
 (function(){
   "use strict";
+  /* À lire avant de créer le client : Supabase efface ces informations de l'adresse. */
+  var retour = new URLSearchParams(location.hash.slice(1)),
+      retourMdp = retour.get('type') === 'recovery',
+      retourErreur = retour.has('error') || retour.has('error_code');
+  var LIEN_EXPIRE = "Ce lien n'est plus valable : il a expiré ou a déjà servi. Saisissez votre e-mail puis cliquez sur « Mot de passe oublié » pour en recevoir un nouveau.";
   var db = MB.client();
   var cMsg = document.getElementById('connexion-msg'),
       aMsg = document.getElementById('admin-msg');
@@ -265,8 +294,18 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
   document.getElementById('btn-oubli').addEventListener('click', function(){
     var mail = document.getElementById('l-email').value.trim();
     if (!mail) return MB.dire(cMsg, "Saisissez d'abord votre e-mail.", 'ko');
-    reseau(db.auth.resetPasswordForEmail(mail, {redirectTo: location.href})).then(function(r){
-      if (r && r.error && r.error.reseau) return MB.dire(cMsg, pannne(r.error), 'ko');
+    var b = this;
+    b.disabled = true; MB.dire(cMsg, 'Envoi du lien…', 'info');
+    reseau(db.auth.resetPasswordForEmail(mail, {redirectTo: location.origin + location.pathname})).then(function(r){
+      b.disabled = false;
+      if (r.error) {
+        if (r.error.reseau) return MB.dire(cMsg, pannne(r.error), 'ko');
+        if (r.error.status === 429)
+          return MB.dire(cMsg, 'Trop de demandes en peu de temps. Patientez une heure avant de réessayer.', 'ko');
+        if (/not authorized/i.test(r.error.message))
+          return MB.dire(cMsg, "Supabase refuse d'écrire à cette adresse : son service d'e-mail intégré n'écrit qu'aux membres du projet (voir le README).", 'ko');
+        return MB.dire(cMsg, "Le lien n'a pas pu être envoyé : " + r.error.message, 'ko');
+      }
       MB.dire(cMsg, 'Si ce compte existe, un lien de réinitialisation vient de vous être envoyé.', 'ok');
     });
   });
@@ -277,14 +316,57 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
 
   reseau(db.auth.getSession()).then(function(r){
     if (r.error && r.error.reseau) return MB.dire(cMsg, pannne(r.error), 'ko');
-    if (r.data && r.data.session) ouvrir(r.data.session.user);
+    var session = r.data && r.data.session;
+    if (retourMdp && session) return choisirMdp(session.user);
+    if (retourMdp || retourErreur) return MB.dire(cMsg, LIEN_EXPIRE, 'ko');
+    if (session) ouvrir(session.user);
   });
 
-  function ouvrir(user){
+  /* ─────────── nouveau mot de passe ─────────── */
+  var fm = document.getElementById('form-mdp'), mMsg = document.getElementById('mdp-msg'), compte = null;
+
+  function choisirMdp(user){
+    compte = user;
+    document.getElementById('m-email').value = user.email;
     document.getElementById('ecran-connexion').style.display = 'none';
+    document.getElementById('ecran-mdp').style.display = 'block';
+    document.getElementById('m-mdp').focus();
+  }
+
+  fm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var b = document.getElementById('btn-mdp'),
+        mdp = document.getElementById('m-mdp').value,
+        mdp2 = document.getElementById('m-mdp2').value;
+    if (mdp.length < 8) return MB.dire(mMsg, 'Le mot de passe doit contenir au moins 8 caractères.', 'ko');
+    if (mdp !== mdp2) return MB.dire(mMsg, 'Les deux mots de passe ne sont pas identiques.', 'ko');
+    b.disabled = true; MB.dire(mMsg, 'Enregistrement…', 'info');
+    reseau(db.auth.updateUser({password: mdp})).then(function(r){
+      b.disabled = false;
+      if (r.error) {
+        if (r.error.reseau) return MB.dire(mMsg, pannne(r.error), 'ko');
+        if (r.error.code === 'same_password')
+          return MB.dire(mMsg, "Choisissez un mot de passe différent de l'ancien.", 'ko');
+        if (r.error.code === 'weak_password')
+          return MB.dire(mMsg, 'Ce mot de passe est trop facile à deviner. Allongez-le, avec des lettres, des chiffres et des symboles.', 'ko');
+        if (r.error.name === 'AuthSessionMissingError' || r.error.status === 401 || r.error.status === 403) {
+          document.getElementById('ecran-mdp').style.display = 'none';
+          document.getElementById('ecran-connexion').style.display = 'block';
+          return MB.dire(cMsg, LIEN_EXPIRE, 'ko');
+        }
+        return MB.dire(mMsg, "Le mot de passe n'a pas pu être enregistré : " + r.error.message, 'ko');
+      }
+      fm.reset(); MB.taire(mMsg);
+      ouvrir(compte, 'Votre nouveau mot de passe est enregistré.');
+    });
+  });
+
+  function ouvrir(user, message){
+    document.getElementById('ecran-connexion').style.display = 'none';
+    document.getElementById('ecran-mdp').style.display = 'none';
     document.getElementById('ecran-admin').style.display = 'block';
     document.getElementById('qui').textContent = user.email;
-    charger();
+    charger(message);
   }
 
   /* ─────────── onglets ─────────── */
@@ -298,12 +380,54 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
   });
 
   /* ─────────── chargement ─────────── */
-  function charger(){
+  function charger(message){
     reseau(db.from('reservations').select('*').order('date_arrivee', {ascending:true})).then(function(r){
       if (r.error) return MB.dire(aMsg, r.error.reseau ? pannne(r.error) : 'Chargement impossible : ' + r.error.message, 'ko');
-      MB.taire(aMsg);
+      if (message) MB.dire(aMsg, message, 'ok'); else MB.taire(aMsg);
       sejours = r.data || [];
-      stats(); demandes(); tableau(); peindre();
+      stats(); conflits(); demandes(); tableau(); peindre(); signalerConflit();
+    });
+  }
+
+  /* ─────────── chevauchements ───────────
+     Une simple demande n'occupe pas le gîte : seuls les séjours confirmés,
+     en option ou bloqués comptent. Le jour du départ reste libre pour une arrivée. */
+  function seChevauchent(x, y){
+    return x.date_arrivee < y.date_depart && y.date_arrivee < x.date_depart;
+  }
+  function occupants(s, liste){
+    return liste.filter(function(x){
+      return x.statut !== 'demande' && String(x.id) !== String(s.id) && seChevauchent(x, s);
+    });
+  }
+  function resume(s){
+    return (s.nom || 'Sans nom') + ' (' + NOM[s.statut].toLowerCase() + '), du ' +
+      MB.dateFr(s.date_arrivee) + ' au ' + MB.dateFr(s.date_depart);
+  }
+  function enListe(liste){ return liste.map(function(s){ return '• ' + resume(s); }).join('\n'); }
+
+  /* bandeau : séjours déjà enregistrés sur les mêmes nuits */
+  function conflits(){
+    var hote = document.getElementById('conflits-msg'), auj = MB.iso(new Date()), paires = [];
+    var liste = sejours.filter(function(s){ return s.statut !== 'demande' && s.date_depart > auj; });
+    liste.forEach(function(s, i){
+      occupants(s, liste.slice(i + 1)).forEach(function(x){ paires.push('• ' + resume(s) + '\n   et ' + resume(x)); });
+    });
+    if (!paires.length) return MB.taire(hote);
+    MB.dire(hote, 'Attention, des séjours se chevauchent :\n' + paires.join('\n'), 'ko');
+    hote.classList.add('msg-multi');
+  }
+
+  /* Interroge la base au moment d'enregistrer : l'autre propriétaire a pu
+     ajouter un séjour depuis l'ouverture de la page. Répond {ok} ou {error}. */
+  function accordChevauchement(s){
+    return reseau(db.from('reservations').select('id,nom,statut,date_arrivee,date_depart')
+      .neq('statut', 'demande').lt('date_arrivee', s.date_depart).gt('date_depart', s.date_arrivee)
+    ).then(function(r){
+      if (r.error) return r;
+      var pris = occupants(s, r.data || []);
+      return {ok: !pris.length || confirm('Ces dates chevauchent un séjour déjà enregistré :\n\n' +
+        enListe(pris) + '\n\nEnregistrer quand même ?')};
     });
   }
 
@@ -335,6 +459,7 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
       return;
     }
     hote.innerHTML = liste.map(function(s){
+      var pris = occupants(s, sejours);
       return '<div class="demande" data-id="'+s.id+'">'+
         '<div class="haut"><div><h3>'+esc(s.nom || 'Sans nom')+'</h3>'+
         '<p class="meta">'+MB.dateFr(s.date_arrivee)+' → '+MB.dateFr(s.date_depart)+
@@ -342,6 +467,7 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
         '<p class="meta">'+esc(s.email || '')+(s.telephone ? ' · '+esc(s.telephone) : '')+'</p></div>'+
         '<span class="badge b-demande">Demande</span></div>'+
         (s.message ? '<div class="mot">'+esc(s.message)+'</div>' : '')+
+        (pris.length ? '<div class="msg msg-multi msg-ko on">'+esc('Dates déjà prises :\n' + enListe(pris))+'</div>' : '')+
         '<div class="btns" style="margin-top:16px">'+
           '<button class="btn btn-plein btn-petit" data-act="confirme">Confirmer</button>'+
           '<button class="btn btn-vide btn-petit" data-act="option">Mettre en option</button>'+
@@ -357,7 +483,13 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
           if (!confirm('Refuser et supprimer cette demande ?')) return;
           reseau(db.from('reservations').delete().eq('id', id)).then(fin);
         } else {
-          reseau(db.from('reservations').update({statut: act}).eq('id', id)).then(fin);
+          var s = sejours.find(function(x){ return String(x.id) === String(id); });
+          b.disabled = true;
+          accordChevauchement(s).then(function(a){
+            b.disabled = false;
+            if (a.error) return fin(a);
+            if (a.ok) reseau(db.from('reservations').update({statut: act}).eq('id', id)).then(fin);
+          });
         }
       });
     });
@@ -470,14 +602,28 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
     val('n-source', s.source || 'direct'); val('n-notes', s.notes || '');
     annuler.style.display = 'inline-flex';
     document.getElementById('btn-sejour').textContent = 'Enregistrer les modifications';
+    MB.taire(sMsg); signalerConflit();
     document.querySelector('[data-vue="v-nouveau"]').click();
     window.scrollTo({top:0, behavior:'smooth'});
   }
   function vider(){
     fs.reset(); val('n-id', ''); annuler.style.display = 'none';
     document.getElementById('btn-sejour').textContent = 'Enregistrer'; MB.taire(sMsg);
+    signalerConflit();
   }
   annuler.addEventListener('click', vider);
+
+  /* prévient dès la saisie des dates, sans attendre l'enregistrement */
+  function signalerConflit(){
+    var hote = document.getElementById('n-conflit'), a = v('n-arrivee'), d = v('n-depart');
+    var pris = a && d && d > a ? occupants({id:v('n-id'), date_arrivee:a, date_depart:d}, sejours) : [];
+    if (!pris.length) return MB.taire(hote);
+    MB.dire(hote, 'Ces dates sont déjà prises :\n' + enListe(pris), 'ko');
+    hote.classList.add('msg-multi');
+  }
+  ['n-arrivee', 'n-depart'].forEach(function(id){
+    document.getElementById(id).addEventListener('change', signalerConflit);
+  });
 
   fs.addEventListener('submit', function(e){
     e.preventDefault();
@@ -490,11 +636,17 @@ dialog.fiche h3{font-size:21px;font-weight:600;margin:0 0 18px}
       montant:v('n-montant') ? Number(v('n-montant')) : null,
       statut:v('n-statut'), source:v('n-source'), notes:v('n-notes') || null
     };
-    var id = v('n-id');
-    MB.dire(sMsg, 'Enregistrement…', 'info');
-    var req = id ? db.from('reservations').update(ligne).eq('id', id)
-                 : db.from('reservations').insert(ligne);
-    reseau(req).then(function(r){
+    var id = v('n-id'), b = document.getElementById('btn-sejour');
+    b.disabled = true; MB.dire(sMsg, 'Vérification des dates…', 'info');
+    accordChevauchement({id:id, date_arrivee:a, date_depart:d}).then(function(accord){
+      if (accord.error) return accord;
+      if (!accord.ok) return {annule:true};
+      MB.dire(sMsg, 'Enregistrement…', 'info');
+      return reseau(id ? db.from('reservations').update(ligne).eq('id', id)
+                       : db.from('reservations').insert(ligne));
+    }).then(function(r){
+      b.disabled = false;
+      if (r.annule) return MB.dire(sMsg, "Rien n'a été enregistré. Vous pouvez changer les dates.", 'info');
       if (r.error) return MB.dire(sMsg, r.error.reseau ? pannne(r.error) : 'Échec : ' + r.error.message, 'ko');
       vider(); MB.dire(sMsg, id ? 'Séjour modifié.' : 'Séjour ajouté.', 'ok');
       charger();
