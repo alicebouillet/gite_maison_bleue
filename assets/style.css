@@ -47,6 +47,8 @@ header.bar{position:sticky;top:0;z-index:30;background:rgba(245,248,252,.92);
 .menu a{padding:12px 14px;font-size:15px;font-weight:500;text-decoration:none;color:#2B4566;border-radius:10px}
 .menu a:hover{background:var(--pale);color:var(--accent-fonce)}
 .menu a.on{color:var(--accent);background:var(--pale)}
+.menu a.btn-plein{color:#fff}
+.menu a.btn-plein:hover{background:var(--accent-fonce);color:#fff}
 
 /* ── titres ── */
 .eyebrow{font-family:Sora,sans-serif;font-size:14px;font-weight:600;color:var(--accent);
