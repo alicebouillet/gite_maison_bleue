@@ -30,6 +30,15 @@ Le site fonctionne déjà à ce stade : seules les réservations ont besoin de S
 5. Authentication → Providers → Email → **désactivez « Enable signup »**, pour que personne d'autre ne puisse créer de compte.
 6. Authentication → URL Configuration → **Site URL** : l'adresse de votre site GitHub Pages.
 
+> **À savoir : `supabase/schema.sql` n'est pas dans ce dépôt.** Le site en ligne n'en a pas
+> besoin, mais sans lui on ne peut ni recréer la base, ni relire ici les règles qui protègent
+> les données des voyageurs. Voir « Vérifier la protection des données » plus bas.
+
+**Mot de passe oublié.** Le service d'e-mail intégré à Supabase n'écrit qu'aux membres du
+projet Supabase, et n'envoie que 2 messages par heure. Pour que le lien arrive aux deux
+propriétaires, ajoutez leurs adresses à l'équipe du projet, ou branchez votre propre service d'envoi
+([documentation](https://supabase.com/docs/guides/auth/auth-smtp)).
+
 ## 3. Brancher le site
 
 Ouvrez `assets/config.js` et remplissez les deux premières lignes :
@@ -90,6 +99,28 @@ les simples demandes, non.
 
 **Le jour du départ** reste disponible : un départ le 14 n'empêche pas une arrivée le 14.
 
+**Les chevauchements**
+L'espace propriétaire prévient quand des dates touchent un séjour `confirme`, `option` ou
+`bloque`, et demande une confirmation avant d'enregistrer. C'est un avertissement, pas un
+blocage : la base elle-même accepte deux séjours sur les mêmes nuits.
+
+---
+
+## Vérifier la protection des données
+
+1. Dans Supabase, ouvrez votre projet → **SQL Editor** → **New query**.
+2. Collez tout le contenu de `supabase/verification.sql`, puis **Run**. La requête ne modifie
+   rien et n'affiche aucune donnée de voyageur : seulement la structure et les règles d'accès.
+3. Exportez le résultat en CSV pour le faire relire. Ne joignez ni mot de passe, ni clé
+   `service_role`.
+
+Ce qu'il faut y trouver :
+
+- `reservations` : « RLS activée » ;
+- aucune règle qui laisse `anon` ou `public` lire, modifier ou supprimer dans `reservations` ;
+- pour `anon`, l'ajout limité au statut `demande` ;
+- la vue `disponibilites` ne contient que des dates.
+
 ---
 
 ## Structure
@@ -103,7 +134,8 @@ assets/
   style.css             charte graphique commune
   photos/               vos images
 supabase/
-  schema.sql            à exécuter une fois dans Supabase
+  schema.sql            à exécuter une fois dans Supabase (absent du dépôt)
+  verification.sql      contrôle des règles d'accès, en lecture seule
 ```
 
 ## Pour aller plus loin
