@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1F5FAF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 
 <!--
@@ -16,19 +16,12 @@
   LA MAISON BLEUE — GUIDE D'ACCUEIL
   ═══════════════════════════════════════════════════════════════
   POUR PERSONNALISER :
-  Tout ce qui est [entre crochets] est à remplacer par tes infos.
-  Fais Ctrl+F sur "[" pour les retrouver un par un.
+  Les informations encore à compléter sont dans les balises class="ph".
+  Fais Ctrl+F sur ph"> pour les retrouver une par une.
 
-  À FAIRE EN PRIORITÉ
-  1. Téléphone, e-mail, code de la boîte à clés   → sections 01 et « Une question ? »
-  2. Wifi (le QR code se génère tout seul)        → section 03
-  3. La carte                                      → section « Plans »
-  4. Le plan du gîte (SVG)                         → section « Plans »
-  5. Les points à vérifier : centre antipoison, consignes de tri
-
-  METTRE EN LIGNE SUR GITHUB PAGES
-  - le fichier doit s'appeler index.html
-  - dépôt → Settings → Pages → Source : branche main, dossier /root
+  PAGE PUBLIQUE : ne jamais écrire ici le code de la boîte à clés,
+  un code de porte ou le mot de passe Wi-Fi. Ils sont envoyés aux
+  voyageurs par message privé avant leur arrivée.
   ═══════════════════════════════════════════════════════════════
 -->
 
@@ -93,10 +86,7 @@ header.bar{position:sticky;top:0;z-index:20;background:rgba(245,248,252,.92);
 .btn-vide:hover{background:var(--pale);color:var(--encre)}
 .hero-img{flex:1 1 420px;min-width:0}
 .visuel{position:relative;aspect-ratio:4/3;border-radius:24px;overflow:hidden;background:var(--pale)}
-.visuel svg{display:block;width:100%;height:100%}
-.visuel .tag{position:absolute;left:16px;bottom:16px;padding:6px 12px;border-radius:8px;
-  background:rgba(255,255,255,.9);font-size:13px;color:#2B4566}
-
+.visuel img{display:block;width:100%;height:100%;object-fit:cover}
 /* ── titres de section ── */
 .eyebrow{font-family:Sora,sans-serif;font-size:14px;font-weight:600;color:var(--accent);
   letter-spacing:.08em;display:block;margin-bottom:6px}
@@ -159,15 +149,7 @@ p.sub{margin:0 0 28px;color:var(--texte);font-size:17px}
   background:var(--encre);color:#fff;border-radius:24px;padding:32px}
 .wifi .bloc{flex:1 1 320px;min-width:0}
 .wifi .lab{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9FBDE4;margin-bottom:6px}
-.wifi .val{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:24px;word-break:break-all;line-height:1.4}
-.wifi .bloc-sep{margin-top:24px}
-.copy{background:none;border:1.5px solid rgba(255,255,255,.4);color:#D6E2F2;font:inherit;font-size:13px;
-  font-weight:500;padding:6px 14px;border-radius:999px;cursor:pointer;margin-left:10px;vertical-align:4px}
-.copy:hover{background:rgba(255,255,255,.14);color:#fff}
-#qrwrap{flex:0 0 auto;text-align:center}
-#qr{background:#fff;padding:14px;border-radius:16px;line-height:0;width:156px;height:156px}
-#qr img,#qr canvas{display:block;width:128px;height:128px}
-.qr-cap{font-size:13px;color:#9FBDE4;margin-top:10px}
+.wifi p{margin:0;font-size:17px;line-height:1.6;color:#D6E2F2}
 
 /* ── plans ── */
 .map{background:var(--blanc);border:1px solid var(--bord);border-radius:18px;overflow:hidden}
@@ -250,7 +232,6 @@ a.visite:hover h3{color:var(--accent)}
   .bloc-sombre,.bloc-pale,.mot{padding:26px}
   .bloc-accent{padding:28px}
   .wifi{padding:26px}
-  #qrwrap{margin:0 auto}
   section,.hero{padding-left:18px;padding-right:18px}
   .wrap{padding:0 18px}
   .hero{padding-top:40px;gap:32px}
@@ -258,13 +239,13 @@ a.visite:hover h3{color:var(--accent)}
 
 /* ── impression ── */
 @media print{
-  .bar,.btns,.copy,.map iframe{display:none}
+  .bar,.btns,.map iframe{display:none}
   body{background:#fff;font-size:12pt}
   .card,.kv,.visite,.map,.plan,.mot{border-color:#999;break-inside:avoid}
   .bloc-sombre,.bloc-accent{background:#fff!important;color:#000!important;border:1px solid #999}
   .bloc-sombre .puces{color:#000}
   .wifi{background:#fff;border:1px solid #999;color:#000}
-  .wifi .lab,.qr-cap{color:#444}
+  .wifi .lab,.wifi p{color:#444}
   section{padding:18px 0;break-inside:avoid}
 }
 </style>
@@ -304,20 +285,8 @@ a.visite:hover h3{color:var(--accent)}
     </div>
   </div>
   <div class="hero-img">
-    <div class="visuel" role="img" aria-label="[Photo de la maison ou de la vue sur la Loire]">
-      <svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <rect width="480" height="360" fill="#E6EEF8"/>
-        <circle cx="380" cy="80" r="34" fill="#FFFFFF"/>
-        <path d="M0 220 Q120 180 240 205 T480 195 V360 H0Z" fill="#C7D9EF"/>
-        <path d="M150 210 L240 140 L330 210 V275 H150Z" fill="#1F5FAF"/>
-        <path d="M140 214 L240 132 L340 214" fill="none" stroke="#0F2747" stroke-width="6" stroke-linejoin="round"/>
-        <rect x="222" y="232" width="36" height="43" rx="3" fill="#FFFFFF"/>
-        <rect x="172" y="222" width="30" height="26" rx="3" fill="#FFFFFF"/>
-        <rect x="278" y="222" width="30" height="26" rx="3" fill="#FFFFFF"/>
-        <path d="M0 285 Q60 270 120 285 T240 285 T360 285 T480 285 V360 H0Z" fill="#7FA6D8"/>
-        <path d="M0 310 Q60 295 120 310 T240 310 T360 310 T480 310 V360 H0Z" fill="#4E83C4"/>
-      </svg>
-      <span class="tag">[Remplacer par une photo de la maison]</span>
+    <div class="visuel">
+      <img src="assets/photos/exterieur_gite.jpg" alt="La Maison Bleue vue de la rue : façade en tuffeau et volets bleus">
     </div>
   </div>
 </section>
@@ -348,17 +317,17 @@ a.visite:hover h3{color:var(--accent)}
     <div class="card"><div class="stack">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       <div class="lab">Arrivée / Départ</div>
-      <div><div class="val">À partir de <span class="ph">16h</span></div><p>Départ avant <span class="ph">10h</span></p></div>
+      <div><div class="val">À partir de 16h</div><p>Départ avant 10h</p></div>
     </div></div>
     <div class="card"><div class="stack">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
       <div class="lab">Accès</div>
-      <div><div class="val">Boîte à clés</div><p><span class="ph">emplacement</span> · code communiqué avant l'arrivée</p></div>
+      <div><div class="val">Boîte à clés</div><p>Emplacement et code communiqués par message avant l'arrivée.</p></div>
     </div></div>
     <div class="card"><div class="stack">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8"/></svg>
       <div class="lab">Wi-Fi</div>
-      <div><div class="val"><span class="ph">Nom du réseau</span></div><p>Mot de passe et QR code en section 03.</p></div>
+      <div><div class="val">Inclus</div><p>Réseau et mot de passe communiqués par message avant l'arrivée.</p></div>
     </div></div>
     <div class="card"><div class="stack">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 16V8h4a2.5 2.5 0 0 1 0 5H9"/></svg>
@@ -370,11 +339,11 @@ a.visite:hover h3{color:var(--accent)}
   <h3 class="st">Infos essentielles</h3>
   <dl class="kv">
     <div><dt>Adresse</dt><dd>4 rue du Tire Jarret, 49400 Saumur</dd></div>
-    <div><dt>Vos hôtes</dt><dd>Katia et Philippe · <span class="ph">06 XX XX XX XX</span> · <span class="ph">email</span></dd></div>
-    <div><dt>Wifi</dt><dd>Réseau : <span class="ph">Nom du réseau</span> · Mot de passe : <span class="ph">Mot de passe</span></dd></div>
-    <div><dt>Arrivée</dt><dd>À partir de <span class="ph">16h</span></dd></div>
-    <div><dt>Départ</dt><dd>Avant <span class="ph">10h</span></dd></div>
-    <div><dt>Clés</dt><dd>Boîte à clés <span class="ph">emplacement</span> · code <span class="ph">communiqué avant l'arrivée</span></dd></div>
+    <div><dt>Vos hôtes</dt><dd>Katia et Philippe · 06 08 64 55 64 · katalice.bouillet@free.fr</dd></div>
+    <div><dt>Wifi</dt><dd>Réseau et mot de passe communiqués par message avant l'arrivée</dd></div>
+    <div><dt>Arrivée</dt><dd>À partir de 16h</dd></div>
+    <div><dt>Départ</dt><dd>Avant 10h</dd></div>
+    <div><dt>Clés</dt><dd>Boîte à clés · emplacement et code communiqués par message avant l'arrivée</dd></div>
     <div><dt>Parking</dt><dd>Parking privatif <span class="ph">emplacement</span></dd></div>
     <div><dt>Capacité</dt><dd>4 personnes maximum</dd></div>
   </dl>
@@ -384,11 +353,10 @@ a.visite:hover h3{color:var(--accent)}
 <section id="arrivee">
   <span class="eyebrow">01</span>
   <h2 class="t">L'arrivée</h2>
-  <p class="sub">Dix lignes, pas plus : l'adresse, le code, les clés.</p>
+  <p class="sub">L'adresse, l'accès, les clés.</p>
   <dl class="kv">
     <div><dt>Adresse</dt><dd>4 rue du Tire Jarret, 49400 Saumur — <span class="ph">bâtiment / étage s'il y a lieu</span></dd></div>
-    <div><dt>Porte de l'immeuble</dt><dd>Code <span class="ph">0 — 0 — 0 — 0</span>, à composer chiffre par chiffre, puis pousser.</dd></div>
-    <div><dt>Porte du gîte</dt><dd>Boîte à clés <span class="ph">emplacement</span> — code <span class="ph">communiqué avant l'arrivée</span>.</dd></div>
+    <div><dt>Porte du gîte</dt><dd>Boîte à clés. Son emplacement et son code vous sont communiqués par message avant l'arrivée.</dd></div>
     <div><dt>Les clés</dt><dd><span class="ph">Nombre de jeux et ce qu'ils ouvrent</span>. Au départ, remettez-les dans la boîte à clés et refermez-la.</dd></div>
     <div><dt>Arrivée tardive</dt><dd>Possible sans contrainte, l'accès est autonome. Prévenez-nous simplement par SMS.</dd></div>
     <div><dt>Bon à savoir</dt><dd>Notre boîte à clés est installée sur notre propre mur. Airbnb rappelle sur son site français que les boîtes à clés ne peuvent pas être fixées sur du mobilier urbain, poteaux et arceaux à vélo compris : ici, aucun souci.</dd></div>
@@ -399,7 +367,7 @@ a.visite:hover h3{color:var(--accent)}
 <section id="stationnement">
   <span class="eyebrow">02</span>
   <h2 class="t">Le stationnement</h2>
-  <p class="sub">La rue, la distance à pied, le tarif s'il y en a un.</p>
+  <p class="sub">Parking privatif, inclus dans le séjour.</p>
   <div class="duo">
     <dl class="kv" style="flex:2 1 460px">
       <div><dt>Où se garer</dt><dd>Parking privatif — <span class="ph">emplacement, nombre de places</span></dd></div>
@@ -407,11 +375,6 @@ a.visite:hover h3{color:var(--accent)}
       <div><dt>Tarif</dt><dd>Gratuit, inclus dans le séjour.</dd></div>
       <div><dt>Si la place est prise</dt><dd><span class="ph">Solution de repli</span></dd></div>
     </dl>
-    <div class="card" style="flex:1 1 280px">
-      <h3>La photo du portail</h3>
-      <p>Une photo de l'entrée vaut trois paragraphes. Déposez <strong>parking.jpg</strong> à côté de ce fichier dans le dépôt, puis remplacez cette carte par :</p>
-      <p><span class="ph">&lt;img src="parking.jpg" alt="Entrée du parking" style="width:100%;border-radius:12px"&gt;</span></p>
-    </div>
   </div>
 </section>
 
@@ -419,21 +382,11 @@ a.visite:hover h3{color:var(--accent)}
 <section id="wifi">
   <span class="eyebrow">03</span>
   <h2 class="t">Le Wi-Fi</h2>
-  <p class="sub">Scannez le QR code, ou recopiez — les caractères ambigus sont levés.</p>
+  <p class="sub">Inclus dans le séjour.</p>
   <div class="wifi on-dark">
     <div class="bloc">
-      <div>
-        <div class="lab">Réseau</div>
-        <div class="val"><span id="ssid" class="ph">Nom du réseau</span><button class="copy" data-copy="ssid">copier</button></div>
-      </div>
-      <div class="bloc-sep">
-        <div class="lab">Mot de passe</div>
-        <div class="val"><span id="pass" class="ph">Mot de passe</span><button class="copy" data-copy="pass">copier</button></div>
-      </div>
-    </div>
-    <div id="qrwrap">
-      <div id="qr"></div>
-      <div class="qr-cap">Scanner pour se connecter</div>
+      <div class="lab">Réseau et mot de passe</div>
+      <p>Ils vous sont communiqués par message avant votre arrivée, avec le code de la boîte à clés. Cette page étant publique, ils n'y figurent pas.</p>
     </div>
   </div>
   <div class="grid" style="margin-top:16px">
@@ -468,7 +421,7 @@ a.visite:hover h3{color:var(--accent)}
           <li>Chambre 1 : lit double 140×190</li>
           <li>Chambre 2 : lits superposés 90×190 — couchage du haut déconseillé aux enfants de moins de 6 ans</li>
           <li>Couettes, oreillers et protège-matelas sont fournis</li>
-          <li>Linge de lit et de toilette : <span class="ph">fourni / en option</span></li>
+          <li>Linge de lit et de toilette : en option, 5 € par personne</li>
           <li>Couvertures supplémentaires : à demander</li>
         </ul>
       </div>
@@ -560,11 +513,11 @@ a.visite:hover h3{color:var(--accent)}
       <h3>Tri et déchets</h3>
       <ul>
         <li><strong>Bac jaune</strong> : emballages en plastique, métal, carton et papier</li>
-        <li><strong>Verre</strong> : <span class="ph">point d'apport volontaire le plus proche</span></li>
+        <li><strong>Verre</strong> : à déposer dans un <a href="https://www.saumur-aggloproprete.fr/points-apport-volontaire/" target="_blank" rel="noopener">point d'apport volontaire</a></li>
         <li><strong>Ordures ménagères</strong> : sac noir dans le bac <span class="ph">couleur</span></li>
         <li><strong>Collecte</strong> : <span class="ph">jours</span> · bacs <span class="ph">emplacement</span></li>
       </ul>
-      <p style="margin-top:14px;font-size:14px">Les consignes de tri peuvent évoluer : en cas de doute, consultez les consignes de Saumur Val de Loire Agglomération. <span class="ph">à vérifier</span></p>
+      <p style="margin-top:14px;font-size:14px">Les consignes de tri peuvent évoluer : en cas de doute, consultez le <a href="https://www.saumur-aggloproprete.fr/wp-content/uploads/2025/11/GUIDE-DU-TRI-WEB-2026.pdf" target="_blank" rel="noopener">guide du tri de Saumur Agglopropreté</a>.</p>
 
       <h3 style="margin-top:22px">Où sortir les bacs</h3>
       <div class="carte-box" style="margin-top:12px">
@@ -602,7 +555,7 @@ a.visite:hover h3{color:var(--accent)}
       <li><svg class="ok" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#123E7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Lumières, chauffage et appareils éteints</span></li>
       <li><svg class="ok" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#123E7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Clés remises dans la boîte à clés</span></li>
     </ul>
-    <p class="apres">Départ avant <span class="ph">10h</span>. Le reste, on s'en occupe.</p>
+    <p class="apres">Départ avant 10h. Le reste, on s'en occupe.</p>
   </div>
 </section>
 
@@ -628,7 +581,7 @@ a.visite:hover h3{color:var(--accent)}
       <a href="https://www.openstreetmap.org/#map=13/47.2400/-0.0900" target="_blank" rel="noopener">Ouvrir dans OpenStreetMap →</a>
     </div>
   </div>
-  <p style="margin:12px 0 0;font-size:14px;color:var(--texte)">Les positions sont approximatives — les coordonnées se modifient dans la liste <strong>LIEUX</strong>, en bas du fichier. <span class="ph">à ajuster</span></p>
+  <p style="margin:12px 0 0;font-size:14px;color:var(--texte)">Les positions sont approximatives.</p>
   <div class="plan">
     <!-- PLAN DU GÎTE — déplacez les rectangles et renommez les pièces -->
     <svg viewBox="0 0 640 360" role="img" aria-label="Plan du gîte">
@@ -674,17 +627,17 @@ a.visite:hover h3{color:var(--accent)}
   <p class="sub">Nos incontournables, à quelques minutes de la maison.</p>
   <p class="sub" style="margin-top:-18px">Cliquez sur une adresse pour la situer sur la carte.</p>
   <div class="grid">
-    <a class="visite" href="#carte" data-lieu="chateau"><div class="img" style="background:#C7D9EF" role="img" aria-label="[Photo du château]"></div>
+    <a class="visite" href="#carte" data-lieu="chateau"><div class="img" style="background:#C7D9EF" aria-hidden="true"></div>
       <div class="corps"><div class="cat">Patrimoine</div><h3>Château de Saumur</h3><p>Vue splendide sur la Loire et la ville.</p><span class="voir">Voir sur la carte →</span></div></a>
-    <a class="visite" href="#carte" data-lieu="cadre-noir"><div class="img" style="background:#B3CBEA" role="img" aria-label="[Photo du Cadre Noir]"></div>
+    <a class="visite" href="#carte" data-lieu="cadre-noir"><div class="img" style="background:#B3CBEA" aria-hidden="true"></div>
       <div class="corps"><div class="cat">Équitation</div><h3>Cadre Noir de Saumur</h3><p>Visites et galas équestres à l'École nationale d'équitation.</p><span class="voir">Voir sur la carte →</span></div></a>
-    <a class="visite" href="#carte" data-lieu="fontevraud"><div class="img" style="background:#A0BDE3" role="img" aria-label="[Photo de l'abbaye]"></div>
+    <a class="visite" href="#carte" data-lieu="fontevraud"><div class="img" style="background:#A0BDE3" aria-hidden="true"></div>
       <div class="corps"><div class="cat">Excursion</div><h3>Abbaye royale de Fontevraud</h3><p>À environ 15 km.</p><span class="voir">Voir sur la carte →</span></div></a>
-    <a class="visite" href="#carte" data-lieu="montsoreau"><div class="img" style="background:#8CAFDC" role="img" aria-label="[Photo de Montsoreau]"></div>
+    <a class="visite" href="#carte" data-lieu="montsoreau"><div class="img" style="background:#8CAFDC" aria-hidden="true"></div>
       <div class="corps"><div class="cat">Village</div><h3>Château de Montsoreau</h3><p>L'un des plus beaux villages de France.</p><span class="voir">Voir sur la carte →</span></div></a>
-    <a class="visite" href="#carte" data-lieu="blindes"><div class="img" style="background:#C7D9EF" role="img" aria-label="[Photo du Musée des Blindés]"></div>
+    <a class="visite" href="#carte" data-lieu="blindes"><div class="img" style="background:#C7D9EF" aria-hidden="true"></div>
       <div class="corps"><div class="cat">Musée</div><h3>Musée des Blindés</h3><p>L'une des plus importantes collections au monde.</p><span class="voir">Voir sur la carte →</span></div></a>
-    <a class="visite" href="#carte" data-lieu="bioparc"><div class="img" style="background:#B3CBEA" role="img" aria-label="[Photo du Bioparc]"></div>
+    <a class="visite" href="#carte" data-lieu="bioparc"><div class="img" style="background:#B3CBEA" aria-hidden="true"></div>
       <div class="corps"><div class="cat">En famille</div><h3>Bioparc de Doué-la-Fontaine</h3><p>Zoo troglodytique : idéal avec des enfants.</p><span class="voir">Voir sur la carte →</span></div></a>
   </div>
 
@@ -730,8 +683,8 @@ a.visite:hover h3{color:var(--accent)}
   <p class="sub">À ouvrir depuis votre téléphone.</p>
   <div class="liens">
     <a class="lien" href="https://www.ot-saumur.fr" target="_blank" rel="noopener"><span><b>Office de tourisme</b><small>ot-saumur.fr · 8 bis quai Carnot</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-    <a class="lien" href="#"><span><b>Itinéraire jusqu'à la maison</b><small><span class="ph">lien Google Maps</span></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-    <a class="lien" href="#"><span><b>Consignes de tri de l'agglomération</b><small><span class="ph">lien</span></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    <a class="lien" href="https://www.google.com/maps/dir/?api=1&amp;destination=4+rue+du+Tire+Jarret+49400+Saumur" target="_blank" rel="noopener"><span><b>Itinéraire jusqu'à la maison</b><small>Google Maps · 4 rue du Tire Jarret</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    <a class="lien" href="https://www.saumur-aggloproprete.fr" target="_blank" rel="noopener"><span><b>Consignes de tri de l'agglomération</b><small>saumur-aggloproprete.fr</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
     <a class="lien" href="#"><span><b>Laisser un avis</b><small><span class="ph">lien</span></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5FAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
   </div>
 </section>
@@ -745,10 +698,10 @@ a.visite:hover h3{color:var(--accent)}
       <h2>Une question ?</h2>
       <p style="margin:0;font-size:17px;line-height:1.6;color:#E4EEFA">Katia et Philippe sont joignables pendant tout votre séjour.</p>
       <div class="btns">
-        <a class="btn" style="background:#fff;color:#0F2747" href="tel:+33600000000">Nous appeler</a>
-        <a class="btn" style="border:1.5px solid rgba(255,255,255,.6);color:#fff" href="mailto:contact@email.fr">Envoyer un e-mail</a>
+        <a class="btn" style="background:#fff;color:#0F2747" href="tel:+33608645564">Nous appeler</a>
+        <a class="btn" style="border:1.5px solid rgba(255,255,255,.6);color:#fff" href="mailto:katalice.bouillet@free.fr">Envoyer un e-mail</a>
       </div>
-      <p style="margin:18px 0 0;font-size:15px;color:#E4EEFA"><span class="ph">06 XX XX XX XX</span> · <span class="ph">email</span></p>
+      <p style="margin:18px 0 0;font-size:15px;color:#E4EEFA">06 08 64 55 64 · katalice.bouillet@free.fr</p>
     </div>
     <div class="urg">
       <div class="lab">Urgences</div>
@@ -762,7 +715,7 @@ a.visite:hover h3{color:var(--accent)}
         <li><span>Médecin de garde</span><b>116 117</b></li>
         <li><span>Pharmacie de garde</span><b>3237</b></li>
         <li><span>CH de Saumur · 1 rte de Fontevraud</span><b>02 41 53 30 30</b></li>
-        <li><span>Centre antipoison Angers <span class="ph">à vérifier</span></span><b>02 41 48 21 21</b></li>
+        <li><span>Centre antipoison Angers</span><b>02 41 48 21 21</b></li>
       </ul>
     </div>
   </div>
@@ -785,52 +738,16 @@ a.visite:hover h3{color:var(--accent)}
     </p>
     <div class="btns" style="justify-content:center;margin-top:24px">
       <a class="btn" style="background:#fff;color:#0F2747" href="#">Laisser un avis</a>
-      <a class="btn" style="border:1.5px solid rgba(255,255,255,.6);color:#fff" href="mailto:contact@email.fr">Nous écrire</a>
+      <a class="btn" style="border:1.5px solid rgba(255,255,255,.6);color:#fff" href="mailto:katalice.bouillet@free.fr">Nous écrire</a>
     </div>
   </div>
   <p class="fin">Merci et à bientôt au bord de la Loire — Katia et Philippe</p>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
   "use strict";
-
-  /* QR code wifi — lit le réseau et le mot de passe affichés ci-dessus */
-  var ssid = (document.getElementById('ssid')||{}).textContent || '';
-  var pass = (document.getElementById('pass')||{}).textContent || '';
-  var box  = document.getElementById('qr');
-  var wrap = document.getElementById('qrwrap');
-  function esc(s){ return s.trim().replace(/([\\;,:"])/g,'\\$1'); }
-  if (box && window.QRCode && ssid) {
-    try {
-      new QRCode(box, {
-        text:'WIFI:T:WPA;S:'+esc(ssid)+';P:'+esc(pass)+';;',
-        width:128, height:128,
-        colorDark:'#0F2747', colorLight:'#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    } catch(e){ if (wrap) wrap.style.display='none'; }
-  } else if (wrap) { wrap.style.display='none'; }
-
-  /* boutons copier */
-  document.querySelectorAll('.copy').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var el = document.getElementById(btn.dataset.copy); if(!el) return;
-      var txt = el.textContent.trim();
-      var done = function(){ var o=btn.textContent; btn.textContent='copié';
-        setTimeout(function(){ btn.textContent=o; },1600); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(done, function(){});
-      } else {
-        var t=document.createElement('textarea'); t.value=txt;
-        document.body.appendChild(t); t.select();
-        try{ document.execCommand('copy'); done(); }catch(e){}
-        document.body.removeChild(t);
-      }
-    });
-  });
 
   /* check-list de départ */
   var list = document.getElementById('check');
